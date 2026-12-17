@@ -336,6 +336,22 @@ const FLEET = [
         {name:'Qwen3.6-35B-A3B',type:'llama',b:'dev.phil.qwen36 · :8091 · GPU 3',data:{quant:'Q4_K_S (+ Q8 mmproj)',ctx:'262K (q8 KV)',build:'~70 tok/s decode · 740 tok/s prefill at 2K · needle verified to 250K'}}]},
     ]},
 
+  { id:'kirk', name:'kirk', mc:'#f778ba', hw:'4 × Radeon Pro Vega II · Metal', vendor:'amd',
+    total:128, role:'Command Mac · Qwen4 uncensored at 1M context · one card free',
+    specs:{chassis:'Mac Pro 2019 (MacPro7,1) · 2× Radeon Pro Vega II Duo',cpu:'16-core Xeon W-3245',mem:'768 GB',os:'macOS 15.6.1'},
+    desc:'kirk is the command Mac (dev sessions, deploys, backups), and on 2026-12-17 it gained the same GPUs as CSM101: two Radeon Pro Vega II Duo boards, four 32 GB Metal GPUs. One card drives the three displays; two serve Qwen4-35B-A3B Uncensored (AtomicChat v6, AD-Q4_K_M plus its repair LoRA) with ToshLLM’s bundled llama.cpp engine under launchd, at the model’s full 1M-token context with a q8 KV cache; the fourth card is free. Measured: ~41–43 tok/s decode on short prompts; at a 103K-token prompt ~229 tok/s prompt reading and ~33 tok/s decode, with the needle found. The setting that made long context usable: ToshLLM needs TOSH_FA_AMD=1 on Vega; without it attention ran on the CPU and decode fell from ~31 to 4.3 tok/s at 103K. Fleet callers reach the model only through kirk’s own llm-proxy on :3020 (Switchboard route qwen4-35b-a3b-uncensored-kirk), which passes each request’s thinking on/off choice through and answers 404 for model names it does not serve.',
+    docs:[{label:'Runbook — fleet-kirk',url:'https://github.com/philmcneely/fleet-kirk'}],
+    proxies:[{name:'kirk-proxy',port:'3020',be:'llama',route:'fronts loopback llama-server :8093 (dev.phil.qwen4)'}],
+    gpus:[
+      {idx:0,name:'Radeon Pro Vega II 32GB',total:32,used:4.6,chips:[
+        {name:'Display (3 × S32D850)',type:'svc',b:'macOS desktop · not for models',data:{}}]},
+      {idx:1,name:'Radeon Pro Vega II 32GB',total:32,used:1.5,chips:[],note:'free'},
+      {idx:2,name:'Radeon Pro Vega II 32GB',total:32,used:22.0,chips:[
+        {name:'Qwen4-35B-A3B Uncensored (1/2)',type:'llama',b:'dev.phil.qwen4 · :8093 · GPUs 2–3',data:{quant:'AD-Q4_K_M (2 shards) + repair LoRA',ctx:'1M (q8 KV)',build:'~41–43 tok/s short · ~33 tok/s and ~229 tok/s prefill at 103K · needle verified at 103K',env:'TOSH_FA_AMD=1 required'}}]},
+      {idx:3,name:'Radeon Pro Vega II 32GB',total:32,used:21.4,chips:[
+        {name:'Qwen4-35B-A3B Uncensored (2/2)',type:'llama',b:'split across GPUs 2–3',data:{}}]},
+    ]},
+
   { id:'drtheopolis', name:'DrTheopolis', mc:'#a371f7', hw:'2 × RX 6800 · Linux · ROCm', vendor:'amd',
     total:32, role:'Qwen4-35B-A3B pair (abliterated) · Strata on ROCm',
     specs:{chassis:'Mac mini 2018 (T2) · 2× eGPU',cpu:'12 threads',mem:'32 GiB system RAM',os:'Ubuntu 24.04 · T2 kernel'},
